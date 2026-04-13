@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>赔率对比分析工具</title>
+<style>
+    body {
+        font-family: Arial;
+        padding: 20px;
+        background: #f5f5f5;
+    }
+    h2 { color: #333; }
+    .box {
+        background: #fff;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+    }
+    input {
+        width: 70px;
+        margin: 5px;
+    }
+    button {
+        padding: 10px 20px;
+        cursor: pointer;
+    }
+    .result {
+        margin-top: 15px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<h2>⚽ 赔率差异分析工具</h2>
+
+<div class="box">
+    <h3>竞彩赔率</h3>
+    主胜 <input id="jc_home">
+    平 <input id="jc_draw">
+    客胜 <input id="jc_away">
+</div>
+
+<div class="box">
+    <h3>澳门赔率</h3>
+    主胜 <input id="am_home">
+    平 <input id="am_draw">
+    客胜 <input id="am_away">
+</div>
+
+<div class="box">
+    <h3>BWIN赔率</h3>
+    主胜 <input id="bw_home">
+    平 <input id="bw_draw">
+    客胜 <input id="bw_away">
+</div>
+
+<button onclick="analyze()">开始分析</button>
+
+<div class="box result" id="output"></div>
+
+<script>
+function calcProb(home, draw, away) {
+    let ph = 1/home;
+    let pd = 1/draw;
+    let pa = 1/away;
+    let sum = ph + pd + pa;
+
+    return {
+        home: (ph/sum * 100).toFixed(2),
+        draw: (pd/sum * 100).toFixed(2),
+        away: (pa/sum * 100).toFixed(2)
+    };
+}
+
+function analyze() {
+
+    let jc = calcProb(
+        parseFloat(jc_home.value),
+        parseFloat(jc_draw.value),
+        parseFloat(jc_away.value)
+    );
+
+    let am = calcProb(
+        parseFloat(am_home.value),
+        parseFloat(am_draw.value),
+        parseFloat(am_away.value)
+    );
+
+    let bw = calcProb(
+        parseFloat(bw_home.value),
+        parseFloat(bw_draw.value),
+        parseFloat(bw_away.value)
+    );
+
+    function avg(a,b,c) {
+        return ((parseFloat(a)+parseFloat(b)+parseFloat(c))/3).toFixed(2);
+    }
+
+    let avgHome = avg(jc.home, am.home, bw.home);
+    let avgDraw = avg(jc.draw, am.draw, bw.draw);
+    let avgAway = avg(jc.away, am.away, bw.away);
+
+    let result = `
+    📊 平均概率：<br>
+    主胜：${avgHome}%<br>
+    平局：${avgDraw}%<br>
+    客胜：${avgAway}%<br><br>
+    `;
+
+    // 判断倾向
+    let max = Math.max(avgHome, avgDraw, avgAway);
+
+    if (max == avgHome) result += "👉 市场倾向：主胜";
+    else if (max == avgDraw) result += "👉 市场倾向：平局";
+    else result += "👉 市场倾向：客胜";
+
+    // 判断分歧
+    let diffHome = Math.abs(jc.home - am.home) + Math.abs(jc.home - bw.home);
+    if (diffHome > 10) {
+        result += "<br><br>⚠️ 主胜存在分歧，可能有冷门";
+    }
+
+    document.getElementById("output").innerHTML = result;
+}
+</script>
+
+</body>
+</html>
